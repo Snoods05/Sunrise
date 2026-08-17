@@ -345,12 +345,14 @@ bool append_socket_appearance_refresh_notification(
         return false;
     }
     state::build_data::items::details::Definition detail{};
+    std::uint8_t nativeEquipmentSlot = 0;
     if (!state::build_data::find_configured_item_detail(mutation.targetDefinitionIndex, detail)
         || detail.definitionIndex != mutation.targetDefinitionIndex
         || detail.definitionHash != mutation.targetDefinitionHash
-        || detail.bucketId != mutation.targetBucketId || !detail.equipmentSlot.has_value()
-        || *detail.equipmentSlot < 0
-        || static_cast<std::size_t>(*detail.equipmentSlot)
+        || detail.bucketId != mutation.targetBucketId
+        || !state::account::inventory::resolve_native_equipment_slot(
+            mutation.targetDefinitionHash, detail.equipmentSlot, nativeEquipmentSlot)
+        || static_cast<std::size_t>(nativeEquipmentSlot)
                >= state::build_data::items::details::kEquipmentSlotCount) {
         return false;
     }
@@ -360,7 +362,7 @@ bool append_socket_appearance_refresh_notification(
             refresh,
             mutation.afterCharacter,
             mutation.characterIndex,
-            static_cast<std::uint8_t>(*detail.equipmentSlot),
+            nativeEquipmentSlot,
             true,
             prepared)) {
         return false;
